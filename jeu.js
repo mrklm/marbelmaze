@@ -484,6 +484,7 @@ const Jeu = (() => {
   function jouer(n) {
     ui.menu.hidden = true; ui.hof.hidden = true;
     document.body.classList.remove("au-menu");
+    Telephone.commencer();
     charger(n);
   }
 
@@ -610,6 +611,7 @@ const Jeu = (() => {
     ui.chrono.textContent = formater(0);
     billes = [nouvelleBille(principal.depart, false)]; billesEnAttente = [];
     entrerZone(principal);
+    Telephone.recentrer();
     etat = "pret";
   }
 
@@ -697,7 +699,7 @@ const Jeu = (() => {
   // Conseil à afficher pendant le tutoriel, selon l'endroit où est la bille ; null ailleurs.
   function conseil() {
     if (!principal?.tutoriel || !(etat === "pret" || etat === "enCours") || zone === principal.secret) return null;
-    if (etat === "pret") return "Penche la tablette : la bille roule du côté où ça descend";
+    if (etat === "pret") return Telephone.conseilDepart() ?? "Penche la tablette : la bille roule du côté où ça descend";
     if (zone !== principal) return bonusPris ? "Bonus gagné ! Ressors par le trou rose" : "Salle bonus : attrape l'étoile ⭐";
     if (bouchonsActifs()) return "Les trous rouges sont bouchés : roule dessus sans danger !";
     // Tout près : 2 cases au plus en suivant les couloirs (pas à travers un mur).
@@ -1332,6 +1334,7 @@ const Jeu = (() => {
   // Une image du jeu, à l'instant t (millisecondes).
   function etape(t) {
     if (etat === "menu") { precedent = t; dessinerCendres(t); return; }
+    if (Telephone.enPause()) { precedent = t; return; }
     const dt = precedent === null ? 0 : Math.min((t - precedent) / 1000, 1 / 20);
     precedent = t; maintenant = t;
     const g = pourTests.forcerPente || inclinaison.lire();
@@ -1397,20 +1400,21 @@ const Jeu = (() => {
   const BANDE_BAS = 62;               // pixels libres sous le plateau, pour les boutons de bonus                 // cadre autour du labyrinthe, en cases
 
   function dimensionner() {
-    const dpr = window.devicePixelRatio || 1;
+    const tel = Telephone.marges(principal.tutoriel);
+    const dpr = Math.min(window.devicePixelRatio || 1, tel ? 2 : Infinity);     // téléphone : 2 suffit, et reste fluide
     cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
     cv.style.width = innerWidth + "px"; cv.style.height = innerHeight + "px";
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const dessin = peindrePlateau(zone, innerWidth, innerHeight, dpr, { salle: zone !== principal && zone !== principal.secret, fermes: rosesUtilises, trappe: zone === principal && !sortieOuverte(), bas: BANDE_BAS });
+    const dessin = peindrePlateau(zone, innerWidth, innerHeight, dpr, { salle: zone !== principal && zone !== principal.secret, fermes: rosesUtilises, trappe: zone === principal && !sortieOuverte(), bas: tel ? tel.bas : BANDE_BAS, cote: tel ? tel.cote : 0 });
     ({ echelle, ox, oy } = dessin);
     plateau = dessin.image;
   }
 
   // Plateau d'une zone (sol, trous, murs) dans une image de largeur × hauteur pixels :
   // l'écran de jeu, ou une vignette du menu. Peint une fois à chaque entrée dans la zone.
-  function peindrePlateau(z, largeur, hauteur, dpr, { salle = false, fermes = new Set(), trappe = clesDe(z).length > 0, fondEcran = "#111", bas = 0 } = {}) {
-    // « bas » : bande laissée libre en bas de l'écran (boutons des bonus en réserve).
-    const echelle = Math.min(largeur / (z.colonnes + 2 * MARGE), (hauteur - bas) / (z.lignes + 2 * MARGE));
+  function peindrePlateau(z, largeur, hauteur, dpr, { salle = false, fermes = new Set(), trappe = clesDe(z).length > 0, fondEcran = "#111", bas = 0, cote = 0 } = {}) {
+    // « bas » : bande laissée libre en bas de l'écran (boutons des bonus en réserve) ; « cote » : à gauche et à droite.
+    const echelle = Math.min((largeur - 2 * cote) / (z.colonnes + 2 * MARGE), (hauteur - bas) / (z.lignes + 2 * MARGE));
     const ox = (largeur - z.colonnes * echelle) / 2, oy = (hauteur - bas - z.lignes * echelle) / 2;
     const marge = MARGE;
     const c = document.createElement("canvas");
@@ -2750,6 +2754,7 @@ const Jeu = (() => {
   // ---------- Démarrage ----------
   function demarrer() {
     inclinaison = Inclinaison.demarrer(cv);
+    Telephone.demarrer(inclinaison);
     ui.mesures.hidden = !debug;
     ui.rejouer.addEventListener("click", recommencer);
     ui.suivant.addEventListener("click", () => charger(principal.numero + 1 < NIVEAUX.length ? principal.numero + 1 : 1));

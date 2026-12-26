@@ -188,3 +188,19 @@ for (const n of zones) {
   const nb = n.pieges.length + (n.mobiles || []).length;
   if (nb) console.log(`✓ ${n.nom} : ${nb} trous (fixes et mouvants), tous contournables en longeant un mur`);
 }
+
+// Téléphone : sens de la gravité selon la façon dont l'écran est tourné.
+const { Telephone } = require("../telephone.js");
+{
+  const proche = (p, x, y, quoi) => assert(Math.abs(p.x - x) < 0.01 && Math.abs(p.y - y) < 0.01, `${quoi} : ${JSON.stringify(p)}`);
+  const d = 9.81 * Math.sin(Math.PI / 6);                // 30°
+  proche(Telephone.graviteEcran(0, 0, 90), 0, 0, "à plat");
+  proche(Telephone.graviteEcran(30, 0, 0), 0, d, "portrait, haut relevé : la bille descend");
+  proche(Telephone.graviteEcran(0, 30, 0), d, 0, "portrait, côté droit baissé");
+  proche(Telephone.graviteEcran(30, 0, 90), d, 0, "paysage (haut du téléphone à gauche et relevé) : vers la droite");
+  proche(Telephone.graviteEcran(0, -30, 90), 0, d, "paysage : bord bas de l'écran baissé");
+  proche(Telephone.graviteEcran(30, 0, 270), -d, 0, "paysage inverse : vers la gauche");
+  proche(Telephone.graviteEcran(0, 30, -90), 0, d, "paysage inverse, angle négatif (anciens iPhone)");
+  assert(!Telephone.actif, "inactif hors d'un téléphone");
+}
+console.log("✓ téléphone : sens de l'inclinaison correct dans les quatre orientations");

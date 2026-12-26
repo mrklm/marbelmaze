@@ -1,5 +1,6 @@
 // Inclinaison de la tablette, quelle que soit la source :
 //  - « capteur » : passerelle du menu de la tablette (canal WebKit « marblemaze ») ;
+//  - « telephone » : capteur du téléphone, dans le navigateur (voir telephone.js) ;
 //  - « doigt »   : glisser sur l'écran penche le plateau dans ce sens ;
 //  - « clavier » : flèches du clavier (essais sur PC).
 // lire() renvoie toujours la gravité dans le plan de l'écran, en m/s² (x droite, y bas).
@@ -28,7 +29,7 @@ const Inclinaison = (() => {
     let depart = null;
     surface.addEventListener("pointerdown", e => { depart = { x: e.clientX, y: e.clientY }; });
     surface.addEventListener("pointermove", e => {
-      if (!depart || etat.source === "capteur") return;
+      if (!depart || etat.source === "capteur" || etat.source === "telephone") return;
       const echelle = Math.min(innerWidth, innerHeight) / 3;     // un tiers d'écran = pente max
       etat.source = "doigt";
       etat.gx = G * PENTE_MAX * Math.max(-1, Math.min(1, (e.clientX - depart.x) / echelle));
