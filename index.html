@@ -171,6 +171,19 @@
   .telephone #fin .carte { zoom: 0.58; }
   .telephone #clavier button { padding: 0; }
   .telephone #hof .panneau { margin: 10px; padding: 12px 16px; zoom: 0.8; }
+  #depart { position: fixed; inset: 0; z-index: 15; box-sizing: border-box; padding: 14px; background: rgba(8,18,34,0.94); text-align: center;
+            display: flex; flex-direction: column; align-items: center; justify-content: space-between; }
+  #depart[hidden] { display: none; }
+  #depart .fleches { font-size: 40px; font-weight: 800; letter-spacing: 4px; color: #3ef28a; }
+  #depart .fleches span { display: inline-block; font-size: 84px; line-height: 1; vertical-align: middle; margin: 0 26px; animation: monter 0.9s ease-in-out infinite alternate; }
+  @keyframes monter { from { transform: translateY(10px); } to { transform: translateY(-4px); } }
+  #depart.envers .fleches { color: #ff6b6b; }
+  #messageDepart { font-size: 21px; font-weight: 600; }
+  #depart .choix { display: flex; gap: 14px; }
+  #depart button { font: inherit; font-size: 21px; font-weight: 700; padding: 13px 34px; border-radius: 16px; border: none; background: #3ec46d; color: #06210f; }
+  #depart button:disabled { opacity: 0.3; }
+  #depart #dejaEnHaut { font-size: 14px; font-weight: 400; padding: 8px 16px; background: #3a4a63; color: #fff; }
+  #depart #dejaEnHaut[hidden] { display: none; }
   @media (orientation: portrait) {
     .telephone:not(.au-menu):not(.portrait-accepte) #tourner { display: flex; position: fixed; inset: 0; z-index: 20; flex-direction: column; align-items: center; justify-content: center;
                 gap: 22px; padding: 24px; background: #0c1a2e; font-size: 21px; text-align: center; }
@@ -214,6 +227,11 @@
     </div>
   </div>
 </div>
+<div id="depart" hidden>
+  <div class="fleches"><span>⬆</span> HAUT <span>⬆</span></div>
+  <div id="messageDepart"></div>
+  <div class="choix"><button id="partir">C'est parti !</button><button id="dejaEnHaut" hidden>Les flèches sont déjà en haut</button></div>
+</div>
 <div id="tourner">
   <div class="dessin">📱</div>
   <div>Pour jouer, tourner le téléphone à l'horizontale</div>
@@ -236,7 +254,7 @@
     <button id="fermerHof">Fermer</button>
   </div>
 </div>
-<!-- Version 0.22.1 · ajouter #debug à l'adresse pour afficher les mesures du capteur -->
+<!-- Version 0.22.2 · ajouter #debug à l'adresse pour afficher les mesures du capteur -->
 <script src="inclinaison.js"></script>
 <script src="telephone.js"></script>
 <script src="niveaux.js"></script>

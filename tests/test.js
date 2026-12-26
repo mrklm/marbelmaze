@@ -201,6 +201,9 @@ const { Telephone } = require("../telephone.js");
   proche(Telephone.graviteEcran(0, -30, 90), 0, d, "paysage : bord bas de l'écran baissé");
   proche(Telephone.graviteEcran(30, 0, 270), -d, 0, "paysage inverse : vers la gauche");
   proche(Telephone.graviteEcran(0, 30, -90), 0, d, "paysage inverse, angle négatif (anciens iPhone)");
+  assert(!Telephone.aLEnvers(0, -30, 90) && Telephone.aLEnvers(0, 30, 90), "paysage : à l'endroit, puis à l'envers");
+  assert(!Telephone.aLEnvers(0, 30, 270) && Telephone.aLEnvers(0, -30, 270), "paysage inverse : à l'endroit, puis à l'envers");
+  assert(!Telephone.aLEnvers(0, 3, 90) && !Telephone.aLEnvers(180, 30, 90), "à plat ou écran vers le sol : on ne conclut rien");
   assert(!Telephone.actif, "inactif hors d'un téléphone");
 }
 console.log("✓ téléphone : sens de l'inclinaison correct dans les quatre orientations");

@@ -484,7 +484,7 @@ const Jeu = (() => {
   function jouer(n) {
     ui.menu.hidden = true; ui.hof.hidden = true;
     document.body.classList.remove("au-menu");
-    Telephone.commencer();
+    Telephone.commencer(); Telephone.montrerDepart();
     charger(n);
   }
 
