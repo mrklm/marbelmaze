@@ -193,37 +193,24 @@ for (const n of zones) {
 const { Telephone } = require("../telephone.js");
 {
   const proche = (p, x, y, quoi) => assert(Math.abs(p.x - x) < 0.01 && Math.abs(p.y - y) < 0.01, `${quoi} : ${JSON.stringify(p)}`);
-  const d = 9.81 * Math.sin(Math.PI / 6);                // 30°
-  proche(Telephone.graviteEcran(0, 0, 90), 0, 0, "à plat");
-  proche(Telephone.graviteEcran(30, 0, 0), 0, d, "portrait, haut relevé : la bille descend");
-  proche(Telephone.graviteEcran(0, 30, 0), d, 0, "portrait, côté droit baissé");
-  proche(Telephone.graviteEcran(30, 0, 90), d, 0, "paysage (haut du téléphone à gauche et relevé) : vers la droite");
-  proche(Telephone.graviteEcran(0, -30, 90), 0, d, "paysage : bord bas de l'écran baissé");
-  proche(Telephone.graviteEcran(30, 0, 270), -d, 0, "paysage inverse : vers la gauche");
-  proche(Telephone.graviteEcran(0, 30, -90), 0, d, "paysage inverse, angle négatif (anciens iPhone)");
-  const envers = (b, g, a) => Telephone.aLEnvers(Telephone.graviteEcran(b, g, a));
-  assert(!envers(0, -30, 90) && envers(0, 30, 90), "paysage : à l'endroit, puis à l'envers");
-  assert(!envers(0, 30, 270) && envers(0, -30, 270), "paysage inverse : à l'endroit, puis à l'envers");
-  assert(!envers(0, 3, 90) && !envers(180, 30, 90), "à plat ou écran vers le sol : on ne conclut rien");
-  // Quelle que soit la position de repos, pencher de 15° donne la même pente des quatre côtés.
-  const quinze = 9.81 * Math.sin(Math.PI / 12);
-  for (const tenu of [0, 20, 45, 70, 85]) {
-    const repos = Telephone.graviteEcran(0, -tenu, 90);
-    proche(Telephone.pente(repos, repos), 0, 0, `repos à ${tenu}°`);
-    proche(Telephone.pente(Telephone.graviteEcran(0, -tenu - 15, 90), repos), 0, quinze, `tenu à ${tenu}°, vers soi`);
-    proche(Telephone.pente(Telephone.graviteEcran(0, -tenu + 15, 90), repos), 0, -quinze, `tenu à ${tenu}°, vers l'avant`);
-    // De côté : on tourne la gravité de 15° vers la droite, autour de l'axe qui traverse la position de repos.
-    const c = Math.cos(Math.PI / 12), s = Math.sin(Math.PI / 12);
-    for (const cote of [1, -1])
-      proche(Telephone.pente({ x: 9.81 * s * cote, y: repos.y * c, z: repos.z * c }, repos), quinze * cote, 0, `tenu à ${tenu}°, de côté`);
-  }
-  // Étalonnage : on retrouve droite et bas même si le navigateur inverse ou échange les axes.
-  for (const f of [v => v, v => ({ x: -v.x, y: -v.y }), v => ({ x: -v.x, y: v.y }), v => ({ x: v.y, y: v.x }), v => ({ x: -v.y, y: v.x })]) {
-    const axes = Telephone.deduireAxes(f({ x: 3, y: 0.4 }), f({ x: -0.3, y: 3 }));
-    const d = Telephone.appliquerAxes({ ...f({ x: 2, y: 1 }), z: 9 }, axes);
-    proche(d, 2, 1, "axes retrouvés");
-  }
-  assert.strictEqual(Telephone.deduireAxes({ x: 3, y: 0 }, { x: 3, y: 0 }), null, "deux fois le même geste : refusé");
+  const d = 9.81 * Math.sin(Math.PI / 6), z = 9.81 * Math.cos(Math.PI / 6);     // penché de 30°
+  // Les mêmes gestes, mesurés par l'accéléromètre (Android, puis iPhone au signe contraire) et par les angles de secours.
+  const accelero = signe => (x, y, prof) => Telephone.depuisAccelerometre({ x: x * signe, y: y * signe, z: prof * signe }, signe);
+  const gestes = { "à plat": [[0, 0, 9.81], [0, 0]], "haut du téléphone relevé": [[0, d, z], [30, 0]], "côté droit du téléphone baissé": [[-d, 0, z], [0, 30]] };
+  // Où la bille doit rouler, selon la rotation de l'affichage.
+  const attendu = { "à plat": { 0: [0, 0], 90: [0, 0], 270: [0, 0] }, "haut du téléphone relevé": { 0: [0, d], 90: [d, 0], 270: [-d, 0], "-90": [-d, 0] },
+                    "côté droit du téléphone baissé": { 0: [d, 0], 90: [0, -d], 180: [-d, 0], 270: [0, d] } };
+  for (const [nom, [a, angles]] of Object.entries(gestes))
+    for (const [rotation, [x, y]] of Object.entries(attendu[nom]))
+      for (const mesure of [accelero(1)(...a), accelero(-1)(...a), Telephone.depuisAngles(...angles)]) {
+        const v = Telephone.tourner(mesure, +rotation);
+        proche(v, x, y, `${nom}, affichage à ${rotation}°`);
+        assert(v.z > 0, "écran vers le plafond : gravité vers le fond");
+        assert.strictEqual(Telephone.aLEnvers(v), y < 0, `${nom}, affichage à ${rotation}° : à l'envers ?`);
+      }
+  assert(!Telephone.aLEnvers({ x: 0, y: -5, z: -8 }), "écran vers le sol : on ne conclut rien");
   assert(!Telephone.actif, "inactif hors d'un téléphone");
+  const page = require("fs").readFileSync(require("path").join(__dirname, "../index.html"), "utf8");
+  assert(page.includes(`data-version="${Telephone.VERSION}"`) && page.includes(`<!-- Version ${Telephone.VERSION} `), "même numéro de version dans index.html et telephone.js");
 }
-console.log("✓ téléphone : sens de l'inclinaison correct dans les quatre orientations");
+console.log("✓ téléphone : sens de l'inclinaison correct, numéro de version à jour");

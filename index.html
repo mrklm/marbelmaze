@@ -139,13 +139,11 @@
   .boutons button.secondaire { background: #3a4a63; color: #fff; }
   .boutons button.secondaire:active { background: #2c394d; }
   /* Téléphone (voir telephone.js) : boutons et textes sur les côtés, plateau sur toute la hauteur */
-  #recentrer, #commande[hidden], #etalonner[hidden], #tourner { display: none; }
-  .telephone #commande, .telephone #etalonner { font: inherit; font-size: 15px; padding: 8px 16px; margin: 0 4px 14px; border-radius: 12px; color: #fff; background: #10243f; border: 2px solid #1f5fd1; }
+  #tourner { display: none; }
+  #version { position: absolute; top: 8px; right: 12px; font-size: 14px; color: #e8b9a8; }
   .telephone .bandeau { box-sizing: border-box; padding: 3px 4px; border-radius: 10px; font-size: 12px; width: 78px; text-align: center; white-space: normal; }
   .telephone #boutonMenu { left: 5px; width: 78px; height: 44px; }
-  .telephone #recentrer:not([hidden]) { display: block; position: absolute; left: 5px; top: 56px; width: 78px; height: 44px; padding: 0; border-radius: 14px; border: none;
-                            background: rgba(0,0,0,0.55); color: #fff; font: inherit; font-size: 13px; }
-  .telephone #niveau { left: 5px; top: 108px; }
+  .telephone #niveau { left: 5px; top: 56px; }
   .telephone #chrono { right: 5px; font-size: 17px; }
   .telephone #statut { left: auto; right: 5px; top: 38px; transform: none; white-space: normal; }
   .telephone #mesures { width: auto; font-size: 11px; }
@@ -167,35 +165,21 @@
   .telephone .carte-accueil .details { font-size: 13px; margin: 2px 0; }
   .telephone .carte-accueil .record-carte { font-size: 14px; }
   .telephone .carte-niveau:not(.carte-accueil) { zoom: 0.7; }
-  .telephone #retourParties:not([hidden]) ~ #boutonHof, .telephone #retourParties:not([hidden]) ~ #commande, .telephone #retourParties:not([hidden]) ~ #etalonner { display: none; }   /* liste des niveaux : place aux cartes */
+  .telephone #retourParties:not([hidden]) ~ #boutonHof{ display: none; }   /* liste des niveaux : place aux cartes */
   .telephone #fin .carte { zoom: 0.58; }
   .telephone #clavier button { padding: 0; }
   .telephone #hof .panneau { margin: 10px; padding: 12px 16px; zoom: 0.8; }
-  #depart, #etalonnage { position: fixed; inset: 0; z-index: 15; box-sizing: border-box; padding: 14px; background: rgba(8,18,34,0.94); text-align: center;
+  #depart { position: fixed; inset: 0; z-index: 15; box-sizing: border-box; padding: 14px; background: rgba(8,18,34,0.94); text-align: center;
             display: flex; flex-direction: column; align-items: center; justify-content: space-between; }
-  #depart[hidden], #etalonnage[hidden] { display: none; }
+  #depart[hidden] { display: none; }
   #depart .fleches { font-size: 40px; font-weight: 800; letter-spacing: 4px; color: #3ef28a; }
   #depart .fleches span { display: inline-block; font-size: 84px; line-height: 1; vertical-align: middle; margin: 0 26px; animation: monter 0.9s ease-in-out infinite alternate; }
   @keyframes monter { from { transform: translateY(10px); } to { transform: translateY(-4px); } }
   #depart.envers .fleches { color: #ff6b6b; }
-  #etalonnage { background: #081222; }
-  #etalonnage .fleches { font-size: 20px; font-weight: 800; letter-spacing: 3px; color: #3ef28a; }
-  #consigne { font-size: 22px; font-weight: 700; }
-  #detail { font-size: 15px; color: #b9cbe6; }
-  #cercle { position: relative; width: 130px; height: 130px; border-radius: 50%; border: 2px solid #1f5fd1; background: #10243f; flex: none; }
-  #temoin { position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #8d97a5); }
-  #cercle i { position: absolute; background: #3a4a63; border-radius: 6px; }
-  #cercle i.ok { background: #3ef28a; }
-  #cote-haut, #cote-bas { width: 50px; height: 9px; left: 40px; } #cote-haut { top: -14px; } #cote-bas { bottom: -14px; }
-  #cote-gauche, #cote-droite { width: 9px; height: 50px; top: 40px; } #cote-gauche { left: -14px; } #cote-droite { right: -14px; }
-  #cercle[data-etape="droite"] #cote-droite, #cercle[data-etape="bas"] #cote-bas { background: #ffd23f; animation: clignoter 0.5s infinite alternate; }
-  @keyframes clignoter { to { opacity: 0.25; } }
   #messageDepart { font-size: 21px; font-weight: 600; }
   .choix { display: flex; gap: 14px; }
   .choix button { font: inherit; font-size: 21px; font-weight: 700; padding: 13px 34px; border-radius: 16px; border: none; background: #3ec46d; color: #06210f; }
   .choix button:disabled { opacity: 0.3; }
-  .choix button.discret, #depart #dejaEnHaut { font-size: 14px; font-weight: 400; padding: 8px 16px; background: #3a4a63; color: #fff; }
-  .choix button[hidden], #depart #dejaEnHaut[hidden] { display: none; }
   @media (orientation: portrait) {
     .telephone:not(.au-menu):not(.portrait-accepte) #tourner { display: flex; position: fixed; inset: 0; z-index: 20; flex-direction: column; align-items: center; justify-content: center;
                 gap: 22px; padding: 24px; background: #0c1a2e; font-size: 21px; text-align: center; }
@@ -209,7 +193,6 @@
 <body>
 <canvas id="jeu"></canvas>
 <button id="boutonMenu" aria-label="Menu des niveaux">☰</button>
-<button id="recentrer" hidden>⌖ Recentrer</button>
 <div id="niveau" class="bandeau"></div>
 <div id="chrono" class="bandeau">00:00.0</div>
 <div id="statut" class="bandeau" hidden></div>
@@ -242,14 +225,7 @@
 <div id="depart" hidden>
   <div class="fleches"><span>⬆</span> HAUT <span>⬆</span></div>
   <div id="messageDepart"></div>
-  <div class="choix"><button id="partir">C'est parti !</button><button id="dejaEnHaut" hidden>Les flèches sont déjà en haut : étalonner</button></div>
-</div>
-<div id="etalonnage" hidden>
-  <div class="fleches"><span>⬆</span> HAUT <span>⬆</span></div>
-  <div id="consigne"></div>
-  <div id="cercle"><i id="cote-haut"></i><i id="cote-bas"></i><i id="cote-gauche"></i><i id="cote-droite"></i><b id="temoin"></b></div>
-  <div id="detail"></div>
-  <div class="choix"><button id="suite">Suite</button><button id="sensibilite" class="discret" hidden></button><button id="refaire" class="discret" hidden>Recommencer</button></div>
+  <div class="choix"><button id="partir">C'est parti !</button></div>
 </div>
 <div id="tourner">
   <div class="dessin">📱</div>
@@ -262,10 +238,9 @@
   <h1 id="titreMenu">Marble Maze</h1>
   <p id="sousTitre" class="sous-titre">Choisis une partie</p>
   <button id="boutonHof">🏆 Hall of fame</button>
-  <button id="commande" hidden></button>
-  <button id="etalonner" hidden>🎯 Étalonner</button>
   <div id="cartes"></div>
   <button id="reverrouiller">🔒 Reverrouiller les niveaux</button>
+  <div id="version" data-version="0.25.0"></div>
 </div>
 <div id="hof" hidden>
   <div class="panneau">
@@ -274,7 +249,7 @@
     <button id="fermerHof">Fermer</button>
   </div>
 </div>
-<!-- Version 0.23.0 · ajouter #debug à l'adresse pour afficher les mesures du capteur -->
+<!-- Version 0.25.0 · ajouter #debug à l'adresse pour afficher les mesures du capteur -->
 <script src="inclinaison.js"></script>
 <script src="telephone.js"></script>
 <script src="niveaux.js"></script>

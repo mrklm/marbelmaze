@@ -611,7 +611,6 @@ const Jeu = (() => {
     ui.chrono.textContent = formater(0);
     billes = [nouvelleBille(principal.depart, false)]; billesEnAttente = [];
     entrerZone(principal);
-    Telephone.recentrer();
     etat = "pret";
   }
 
