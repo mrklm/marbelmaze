@@ -201,9 +201,29 @@ const { Telephone } = require("../telephone.js");
   proche(Telephone.graviteEcran(0, -30, 90), 0, d, "paysage : bord bas de l'écran baissé");
   proche(Telephone.graviteEcran(30, 0, 270), -d, 0, "paysage inverse : vers la gauche");
   proche(Telephone.graviteEcran(0, 30, -90), 0, d, "paysage inverse, angle négatif (anciens iPhone)");
-  assert(!Telephone.aLEnvers(0, -30, 90) && Telephone.aLEnvers(0, 30, 90), "paysage : à l'endroit, puis à l'envers");
-  assert(!Telephone.aLEnvers(0, 30, 270) && Telephone.aLEnvers(0, -30, 270), "paysage inverse : à l'endroit, puis à l'envers");
-  assert(!Telephone.aLEnvers(0, 3, 90) && !Telephone.aLEnvers(180, 30, 90), "à plat ou écran vers le sol : on ne conclut rien");
+  const envers = (b, g, a) => Telephone.aLEnvers(Telephone.graviteEcran(b, g, a));
+  assert(!envers(0, -30, 90) && envers(0, 30, 90), "paysage : à l'endroit, puis à l'envers");
+  assert(!envers(0, 30, 270) && envers(0, -30, 270), "paysage inverse : à l'endroit, puis à l'envers");
+  assert(!envers(0, 3, 90) && !envers(180, 30, 90), "à plat ou écran vers le sol : on ne conclut rien");
+  // Quelle que soit la position de repos, pencher de 15° donne la même pente des quatre côtés.
+  const quinze = 9.81 * Math.sin(Math.PI / 12);
+  for (const tenu of [0, 20, 45, 70, 85]) {
+    const repos = Telephone.graviteEcran(0, -tenu, 90);
+    proche(Telephone.pente(repos, repos), 0, 0, `repos à ${tenu}°`);
+    proche(Telephone.pente(Telephone.graviteEcran(0, -tenu - 15, 90), repos), 0, quinze, `tenu à ${tenu}°, vers soi`);
+    proche(Telephone.pente(Telephone.graviteEcran(0, -tenu + 15, 90), repos), 0, -quinze, `tenu à ${tenu}°, vers l'avant`);
+    // De côté : on tourne la gravité de 15° vers la droite, autour de l'axe qui traverse la position de repos.
+    const c = Math.cos(Math.PI / 12), s = Math.sin(Math.PI / 12);
+    for (const cote of [1, -1])
+      proche(Telephone.pente({ x: 9.81 * s * cote, y: repos.y * c, z: repos.z * c }, repos), quinze * cote, 0, `tenu à ${tenu}°, de côté`);
+  }
+  // Étalonnage : on retrouve droite et bas même si le navigateur inverse ou échange les axes.
+  for (const f of [v => v, v => ({ x: -v.x, y: -v.y }), v => ({ x: -v.x, y: v.y }), v => ({ x: v.y, y: v.x }), v => ({ x: -v.y, y: v.x })]) {
+    const axes = Telephone.deduireAxes(f({ x: 3, y: 0.4 }), f({ x: -0.3, y: 3 }));
+    const d = Telephone.appliquerAxes({ ...f({ x: 2, y: 1 }), z: 9 }, axes);
+    proche(d, 2, 1, "axes retrouvés");
+  }
+  assert.strictEqual(Telephone.deduireAxes({ x: 3, y: 0 }, { x: 3, y: 0 }), null, "deux fois le même geste : refusé");
   assert(!Telephone.actif, "inactif hors d'un téléphone");
 }
 console.log("✓ téléphone : sens de l'inclinaison correct dans les quatre orientations");
