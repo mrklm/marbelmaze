@@ -1399,9 +1399,10 @@ const Jeu = (() => {
   const MARGE = 0.35;
   const BANDE_BAS = 62;               // pixels libres sous le plateau, pour les boutons de bonus                 // cadre autour du labyrinthe, en cases
 
+  let finesse = 1;                    // pixels réels par pixel de page : la même pour le plateau et pour la bille
   function dimensionner() {
     const tel = Telephone.marges(principal.tutoriel);
-    const dpr = Math.min(window.devicePixelRatio || 1, tel ? 2 : Infinity);     // téléphone : 2 suffit, et reste fluide
+    const dpr = finesse = Math.min(window.devicePixelRatio || 1, tel ? 2 : Infinity);     // téléphone : 2 suffit, et reste fluide
     cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
     cv.style.width = innerWidth + "px"; cv.style.height = innerHeight + "px";
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -2709,7 +2710,7 @@ const Jeu = (() => {
   }
 
   function dessiner(g, t) {
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = finesse;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.drawImage(plateau, 0, 0);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
